@@ -1,6 +1,6 @@
 # netfs
 
-Reads files on Windows file shares (`\NelsonNAS\files`, and a drive mapped to one, such as
+Reads files on Windows file shares (`\\NelsonNAS\files`, and a drive mapped to one, such as
 `S:`) under [netclient](https://forgejo.romaine.life/romaine-life/netclient)'s contract for
 slow, lossy links. Over hotel Wi-Fi SMB answers a read with "An unexpected network error
 occurred" when the read would work a moment later.
@@ -24,13 +24,14 @@ It was agent-tools' `netfs` package until shared packages got repositories of th
 ## Using it
 
 ```text
-require github.com/romaine-life/netfs v0.1.0
+require forgejo.romaine.life/romaine-life/netfs v0.1.0
 ```
 
 ```go
-import "github.com/romaine-life/netfs"
+import "forgejo.romaine.life/romaine-life/netfs"
 
-data, err := netfs.ReadFile(`\NelsonNAS\files\tools\manifest.json`)
+share := netfs.New(netfs.Options{Log: logLine}) // a nil Log writes to stderr
+data, err := share.ReadFile(`\\NelsonNAS\files\tools\manifest.json`)
 ```
 
 ## Testing
