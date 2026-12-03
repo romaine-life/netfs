@@ -61,18 +61,19 @@ let data = share.read_file(r"\\NelsonNAS\files\tools\manifest.json")?;
 
 Errors read as Go's: "open <path>: <Windows' message>", `GetFileAttributesEx` for a stat, Go's
 own "invalid argument" for a path with a NUL and "is a directory" for writing onto a folder.
-Paths are cleaned, joined, split and matched by a port of Go's `path/filepath`, so walks and
-globs name the same paths, and a junction is neither a folder nor a link, as Go reads one.
+Paths are cleaned, joined, split and matched by Go's `path/filepath` from the shared
+[gopath](https://forgejo.romaine.life/romaine-life/gopath) crate, so walks and globs name the
+same paths, and a junction is neither a folder nor a link, as Go reads one.
 Measured against the Go on 8,843 calls (7,500 path functions and 1,200 pattern matches on
 generated paths; reads, stats, listings, writes, globs and walks on twin scratch trees with a
 junction, a read-only file and odd names; two calls to a server that never answers, retried
 and given up): identical answers, errors and retry lines.
 
-The port is public as `netfs::filepath` (`clean`, `join`, `split`, `dir`, `base`, `ext`,
-`is_abs`, `to_slash`, `from_slash`, `volume_name`, `matches`), for a converted crate that
-builds or prints paths as its Go did. On 2026-12-03 (Go 1.26.4, Windows) it gave Go's answer
-on all 48,000 generated cases (4,000 paths through each function, 8,000 joins, 4,000
-matches); Unix's rules are carried over from Go but not compared.
+`netfs::filepath` (`clean`, `join`, `split`, `dir`, `base`, `ext`, `is_abs`, `to_slash`,
+`from_slash`, `volume_name`, `matches`) re-exports gopath's under the names netfs gave them
+while it held its own copy; a new user takes gopath, which also has `rel`, `abs`,
+`split_list` and each system's rules on either. netfs's comparison corpus (the 48,000
+generated cases below) is among the cases gopath is proven on, on Windows and on Linux.
 
 ## Testing
 

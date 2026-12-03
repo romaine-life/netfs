@@ -241,6 +241,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "gopath"
+version = "0.1.0"
+source = "git+https://forgejo.romaine.life/romaine-life/gopath?tag=v0.1.0#6db20a40edd72a476ed33911117ca7d35f82a356"
+dependencies = [
+ "gostrings",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "gostrings"
+version = "0.1.0"
+source = "git+https://forgejo.romaine.life/romaine-life/gostrings?tag=v0.1.0#7be406021a488db0c40a2eedde6be94d8fadd4ea"
+
+[[package]]
 name = "http"
 version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -548,6 +562,7 @@ dependencies = [
 name = "netfs"
 version = "0.1.0"
 dependencies = [
+ "gopath",
  "netclient",
  "serde_json",
  "tempfile",

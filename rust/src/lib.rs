@@ -513,32 +513,18 @@ pub fn server(path: &str) -> String {
 }
 
 /// Go's `path/filepath` as the Go package's users call it, byte for byte, with Windows'
-/// rules on Windows (either slash a separator, drive letters, UNC and device volumes) and
-/// Unix's elsewhere: a converted crate that builds or prints paths as its Go did takes them
-/// from here.
+/// rules on Windows and Unix's elsewhere: the shared gopath crate's (romaine-life/gopath),
+/// under the names netfs gave them. A new user takes gopath itself, which also has `rel`,
+/// `abs`, `split_list` and each system's rules on either.
 pub mod filepath {
-    use std::fmt;
-
-    pub use crate::gopath::{
-        BAD_PATTERN, base, clean, dir, ext, from_slash_str as from_slash, is_abs, join, split,
-        to_slash, volume_name,
+    pub use crate::gopath::BAD_PATTERN;
+    pub use gopath::{
+        BadPattern, base, clean, dir, ext, from_slash, is_abs, join, split, to_slash, volume_name,
     };
-
-    /// Go's `filepath.ErrBadPattern`: "syntax error in pattern".
-    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-    pub struct BadPattern;
-
-    impl fmt::Display for BadPattern {
-        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-            f.write_str(BAD_PATTERN)
-        }
-    }
-
-    impl std::error::Error for BadPattern {}
 
     /// Go's `filepath.Match`: whether `name` matches the shell pattern, or
     /// [`BadPattern`] for a malformed one.
     pub fn matches(pattern: &str, name: &str) -> Result<bool, BadPattern> {
-        crate::gopath::matches(pattern, name).map_err(|()| BadPattern)
+        gopath::match_(pattern, name)
     }
 }
