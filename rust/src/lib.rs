@@ -42,7 +42,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 use errors::one_line;
-pub use errors::{GaveUpError, PathError, transient};
+pub use errors::{GaveUpError, PathError, os_text, path_error, text as error_text, transient};
 use netclient::Backoff;
 pub(crate) use oscalls::OsCalls;
 

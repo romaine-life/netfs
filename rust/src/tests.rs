@@ -496,3 +496,19 @@ fn paths_are_cleaned_joined_and_matched_as_go_does() {
     assert_eq!(gopath::matches("[", "x"), Err(()));
     assert_eq!(gopath::matches(r"a\b", r"a\b"), Ok(true));
 }
+
+#[test]
+fn a_failure_wrapped_outside_reads_as_gos_os_package() {
+    let dir = tempfile::tempdir().unwrap();
+    let missing = dir.path().join("outbox.json");
+    let path = missing.display().to_string();
+    let err = std::fs::read(&missing).unwrap_err();
+    let wrapped = crate::path_error("open", &path, err);
+    assert_eq!(wrapped.kind(), std::io::ErrorKind::NotFound);
+    let want = if cfg!(windows) {
+        format!("open {path}: The system cannot find the file specified.")
+    } else {
+        format!("open {path}: no such file or directory")
+    };
+    assert_eq!(crate::error_text(&wrapped), want);
+}

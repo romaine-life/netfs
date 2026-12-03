@@ -26,8 +26,10 @@ impl std::error::Error for PathError {
     }
 }
 
-/// `err` from the call `op` on `path`, worded as Go's `*fs.PathError`.
-pub(crate) fn path_error(op: &str, path: &str, err: io::Error) -> io::Error {
+/// `err` from the call `op` on `path`, worded as Go's `*fs.PathError`: what a crate that
+/// does its own file calls (feed-client's outbox) wraps a failure in to read as Go's
+/// `os` package words it (`open <path>: The system cannot find the file specified.`).
+pub fn path_error(op: &str, path: &str, err: io::Error) -> io::Error {
     io::Error::new(
         err.kind(),
         PathError {
@@ -92,7 +94,7 @@ impl std::error::Error for GaveUpError {
 }
 
 /// An error's text as Go prints it: a system error in Go's words, anything else as it is.
-pub(crate) fn text(err: &io::Error) -> String {
+pub fn text(err: &io::Error) -> String {
     match err.get_ref() {
         Some(inner) => inner.to_string(),
         None => os_text(err),
@@ -117,7 +119,7 @@ pub(crate) fn errno(err: &io::Error) -> Option<i32> {
 
 /// A system error as Go words it: on Windows the system's English message (Go's
 /// `syscall.Errno`), on Unix its message in lower case, as Go's own table has them.
-pub(crate) fn os_text(err: &io::Error) -> String {
+pub fn os_text(err: &io::Error) -> String {
     #[cfg(windows)]
     if let Some(code) = err.raw_os_error() {
         return windows_text(code as u32);
