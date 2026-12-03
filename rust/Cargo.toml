@@ -9,7 +9,7 @@ publish = false
 
 [dependencies]
 # Backoff and the retry line, shared with every call that leaves the machine.
-netclient = { git = "https://forgejo.romaine.life/romaine-life/netclient", tag = "v0.1.2" }
+netclient = { git = "https://forgejo.romaine.life/romaine-life/netclient", tag = "v0.1.4" }
 
 # Windows' messages as Go words them, and the share a mapped drive points at.
 [target.'cfg(windows)'.dependencies]

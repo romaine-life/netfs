@@ -1,8 +1,8 @@
 //! Errors as Go's os package and netfs word them, and which of them may pass.
 
+use netclient::GaveUpError;
 use std::fmt;
 use std::io;
-use std::time::Duration;
 
 /// A failed file call, as Go's `*fs.PathError` reads: "<op> <path>: <system's message>".
 /// It is the inner error of the `io::Error` a call returns, whose kind is the system
@@ -62,37 +62,6 @@ impl fmt::Display for GoErrno {
 
 impl std::error::Error for GoErrno {}
 
-/// An operation that kept failing until the give-up budget passed without progress, as
-/// netclient's Go `GaveUpError` reads. The `io::Error` holding it is of kind
-/// `Other`, as Go's `os.IsNotExist` doesn't look inside one; `transient` and the last
-/// failure do.
-#[derive(Debug)]
-pub struct GaveUpError {
-    pub host: String,
-    /// How long it was retried.
-    pub tried: Duration,
-    /// The last failure.
-    pub last: io::Error,
-}
-
-impl fmt::Display for GaveUpError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "gave up on {} after {} of retrying a slow or failing link: {}",
-            self.host,
-            crate::godur::string(crate::godur::round(self.tried)),
-            text(&self.last)
-        )
-    }
-}
-
-impl std::error::Error for GaveUpError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        Some(&self.last)
-    }
-}
-
 /// An error's text as Go prints it: a system error in Go's words, anything else as it is.
 pub fn text(err: &io::Error) -> String {
     match err.get_ref() {
@@ -112,7 +81,8 @@ pub(crate) fn errno(err: &io::Error) -> Option<i32> {
         return errno(&p.err);
     }
     if let Some(g) = inner.downcast_ref::<GaveUpError>() {
-        return errno(&g.last);
+        let last = std::error::Error::source(g)?.downcast_ref::<io::Error>()?;
+        return errno(last);
     }
     None
 }

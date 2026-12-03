@@ -525,7 +525,7 @@ dependencies = [
 [[package]]
 name = "netclient"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/romaine-life/netclient?tag=v0.1.2#7b62d89d98a4e7c02f275f8962172e9ebc67fbac"
+source = "git+https://forgejo.romaine.life/romaine-life/netclient?tag=v0.1.4#840b9808a37f4865a0b944c67582b3552a487e6c"
 dependencies = [
  "bytes",
  "fastrand",

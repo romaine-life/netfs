@@ -29,7 +29,6 @@
 //! <message>") inside the `io::Error`, whose kind is the system error's.
 
 mod errors;
-mod godur;
 mod gopath;
 mod oscalls;
 #[cfg(test)]
@@ -42,8 +41,11 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 use errors::one_line;
-pub use errors::{GaveUpError, PathError, os_text, path_error, text as error_text, transient};
+pub use errors::{PathError, os_text, path_error, text as error_text, transient};
 use netclient::Backoff;
+/// The give-up is netclient's, as the Go package returns `*netclient.GaveUpError`: its
+/// `last` is the last failure in Go's words and its source that failure's `io::Error`.
+pub use netclient::GaveUpError;
 pub(crate) use oscalls::OsCalls;
 
 /// Where a retry's line goes.
@@ -277,11 +279,9 @@ impl Fs {
             if !next.ok {
                 self.down().insert(host.clone());
                 // Of kind Other: Go's os.IsNotExist and its kin don't look inside a give-up.
-                return Err(io::Error::other(GaveUpError {
-                    host,
-                    tried: next.tried,
-                    last: err,
-                }));
+                return Err(io::Error::other(
+                    GaveUpError::new(host, next.tried, errors::text(&err)).with_source(err),
+                ));
             }
             (self.log)(&netclient::retry_line(
                 &host,
