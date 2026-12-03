@@ -1,79 +1,16 @@
-//! Errors as Go's os package and netfs word them, and which of them may pass.
+//! Errors as Go's os package and netfs word them, and which of them may pass. The error
+//! types and Go's wording are goos's (romaine-life/goos), re-exported here so netfs's users
+//! keep their names; netfs adds which failures are a network's that may pass.
 
 use netclient::GaveUpError;
-use std::fmt;
 use std::io;
 
-/// A failed file call, as Go's `*fs.PathError` reads: "<op> <path>: <system's message>".
-/// It is the inner error of the `io::Error` a call returns, whose kind is the system
-/// error's, so `kind() == NotFound` is Go's `os.IsNotExist`.
-#[derive(Debug)]
-pub struct PathError {
-    pub op: String,
-    pub path: String,
-    pub err: io::Error,
-}
+pub use goos::{PathError, invalid_argument, is_a_directory, os_text, path_error, text};
 
-impl fmt::Display for PathError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} {}: {}", self.op, self.path, os_text(&self.err))
-    }
-}
-
-impl std::error::Error for PathError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        Some(&self.err)
-    }
-}
-
-/// `err` from the call `op` on `path`, worded as Go's `*fs.PathError`: what a crate that
-/// does its own file calls (feed-client's outbox) wraps a failure in to read as Go's
-/// `os` package words it (`open <path>: The system cannot find the file specified.`).
-pub fn path_error(op: &str, path: &str, err: io::Error) -> io::Error {
-    io::Error::new(
-        err.kind(),
-        PathError {
-            op: op.to_string(),
-            path: path.to_string(),
-            err,
-        },
-    )
-}
-
-/// Go's `syscall.EINVAL` for a path holding a NUL, which Go refuses before calling.
-pub(crate) fn invalid_argument() -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidInput, GoErrno("invalid argument"))
-}
-
-/// Go's `syscall.EISDIR`, which Go's Windows open gives a folder opened for writing.
-pub(crate) fn is_a_directory() -> io::Error {
-    io::Error::new(io::ErrorKind::IsADirectory, GoErrno("is a directory"))
-}
-
-/// One of the errors Go's syscall package invents on Windows, in its words.
-#[derive(Debug)]
-struct GoErrno(&'static str);
-
-impl fmt::Display for GoErrno {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.0)
-    }
-}
-
-impl std::error::Error for GoErrno {}
-
-/// An error's text as Go prints it: a system error in Go's words, anything else as it is.
-pub fn text(err: &io::Error) -> String {
-    match err.get_ref() {
-        Some(inner) => inner.to_string(),
-        None => os_text(err),
-    }
-}
-
-/// The system error inside `err`, through the errors this crate wraps, as Go's
+/// The system error inside `err`, through the errors this crate and goos wrap, as Go's
 /// `errors.As(err, &errno)` finds it.
 pub(crate) fn errno(err: &io::Error) -> Option<i32> {
-    if let Some(code) = err.raw_os_error() {
+    if let Some(code) = goos::errno(err) {
         return Some(code);
     }
     let inner = err.get_ref()?;
@@ -85,66 +22,6 @@ pub(crate) fn errno(err: &io::Error) -> Option<i32> {
         return errno(last);
     }
     None
-}
-
-/// A system error as Go words it: on Windows the system's English message (Go's
-/// `syscall.Errno`), on Unix its message in lower case, as Go's own table has them.
-pub fn os_text(err: &io::Error) -> String {
-    #[cfg(windows)]
-    if let Some(code) = err.raw_os_error() {
-        return windows_text(code as u32);
-    }
-    if err.get_ref().is_some() {
-        return text(err);
-    }
-    let s = err.to_string();
-    let s = match s.rfind(" (os error ") {
-        Some(i) if s.ends_with(')') => s[..i].to_string(),
-        _ => s,
-    };
-    if cfg!(unix) {
-        let mut c = s.chars();
-        if let Some(first) = c.next() {
-            return first.to_lowercase().chain(c).collect();
-        }
-    }
-    s
-}
-
-#[cfg(windows)]
-fn windows_text(code: u32) -> String {
-    use windows_sys::Win32::System::Diagnostics::Debug::{
-        FORMAT_MESSAGE_ARGUMENT_ARRAY, FORMAT_MESSAGE_FROM_SYSTEM, FORMAT_MESSAGE_IGNORE_INSERTS,
-        FormatMessageW,
-    };
-    let mut buf = [0u16; 300];
-    let flags =
-        FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_ARGUMENT_ARRAY | FORMAT_MESSAGE_IGNORE_INSERTS;
-    let mut n = 0;
-    for lang in [0x0409, 0] {
-        // SAFETY: the buffer and its length in characters are passed together.
-        n = unsafe {
-            FormatMessageW(
-                flags,
-                std::ptr::null(),
-                code,
-                lang,
-                buf.as_mut_ptr(),
-                buf.len() as u32,
-                std::ptr::null(),
-            )
-        } as usize;
-        if n > 0 {
-            break;
-        }
-    }
-    if n == 0 {
-        return format!("winapi error #{code}");
-    }
-    while n > 0 && (buf[n - 1] == u16::from(b'\n') || buf[n - 1] == u16::from(b'\r')) {
-        n -= 1;
-    }
-    String::from_utf16_lossy(&buf[..n])
 }
 
 /// Windows' errors for a network path that may answer a moment later. Not-found, access

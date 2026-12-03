@@ -241,6 +241,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "goos"
+version = "0.1.0"
+source = "git+https://forgejo.romaine.life/romaine-life/goos?tag=v0.1.0#e51bd793f94427a701fec87fbb43b2694e4e63f0"
+dependencies = [
+ "gopath",
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "gopath"
 version = "0.1.0"
 source = "git+https://forgejo.romaine.life/romaine-life/gopath?tag=v0.1.0#6db20a40edd72a476ed33911117ca7d35f82a356"
@@ -562,6 +572,7 @@ dependencies = [
 name = "netfs"
 version = "0.1.0"
 dependencies = [
+ "goos",
  "gopath",
  "netclient",
  "serde_json",

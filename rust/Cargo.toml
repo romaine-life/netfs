@@ -10,12 +10,14 @@ publish = false
 [dependencies]
 # Backoff and the retry line, shared with every call that leaves the machine.
 netclient = { git = "https://forgejo.romaine.life/romaine-life/netclient", tag = "v0.1.4" }
+# Go's file errors and their wording (PathError, os_text), which netfs re-exports.
+goos = { git = "https://forgejo.romaine.life/romaine-life/goos", tag = "v0.1.0" }
 # Go's path/filepath: the shared copy, which netfs::filepath re-exports.
 gopath = { git = "https://forgejo.romaine.life/romaine-life/gopath", tag = "v0.1.0" }
 
-# Windows' messages as Go words them, and the share a mapped drive points at.
+# The share a mapped drive points at, and the file calls netfs makes itself.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_NetworkManagement_WNet", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_Debug"] }
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_NetworkManagement_WNet", "Win32_Storage_FileSystem"] }
 
 [dev-dependencies]
 serde_json = "1.0.154"
