@@ -34,9 +34,44 @@ share := netfs.New(netfs.Options{Log: logLine}) // a nil Log writes to stderr
 data, err := share.ReadFile(`\\NelsonNAS\files\tools\manifest.json`)
 ```
 
+**Rust** (`netfs`, by git tag): a Go module and a Rust crate (`rust/`) with the same behavior,
+taken as [logline](https://forgejo.romaine.life/romaine-life/logline) is. The Go goes when its
+last Go importer has converted ([ATT-52](https://openproject.home.romaine.life/wp/ATT-52)).
+
+```toml
+netfs = { git = "https://forgejo.romaine.life/romaine-life/netfs", tag = "v0.1.2" }
+```
+
+```rust
+let share = netfs::Fs::new(netfs::Options { log: Some(log_line), ..Default::default() });
+let data = share.read_file(r"\\NelsonNAS\files\tools\manifest.json")?;
+```
+
+| Go | Rust |
+| --- | --- |
+| `New(Options{GiveUp, FirstPause, MaxPause, Log})` | `Fs::new(Options { give_up, first_pause, max_pause, log })` |
+| `Do(path, op)` | `run(path, op)`, `op` returning the value |
+| `ReadFile`, `Stat`, `Lstat`, `ReadDir` | `read_file`, `stat`, `lstat`, `read_dir` (a `FileInfo`, sorted `Entry`s) |
+| `WriteFile(name, data, perm)` | `write_file(name, data, perm)` |
+| `Glob(pattern)` | `glob(pattern)` |
+| `WalkDir(root, fn)` | `walk_dir(root, f)`; `f` returns `Err(Walk::SkipDir \| SkipAll \| Err(e))` |
+| `Transient(err)`, `Server(path)` | `transient(&err)`, `server(path)` |
+| `*netclient.GaveUpError` | `netfs::GaveUpError` inside the `io::Error`, of kind `Other` |
+| `*fs.PathError` | `netfs::PathError` inside the `io::Error`, whose kind is the system error's |
+
+Errors read as Go's: "open <path>: <Windows' message>", `GetFileAttributesEx` for a stat, Go's
+own "invalid argument" for a path with a NUL and "is a directory" for writing onto a folder.
+Paths are cleaned, joined, split and matched by a port of Go's `path/filepath`, so walks and
+globs name the same paths, and a junction is neither a folder nor a link, as Go reads one.
+Measured against the Go on 8,843 calls (7,500 path functions and 1,200 pattern matches on
+generated paths; reads, stats, listings, writes, globs and walks on twin scratch trees with a
+junction, a read-only file and odd names; two calls to a server that never answers, retried
+and given up): identical answers, errors and retry lines.
+
 ## Testing
 
-`go test ./...`; the share tests are Windows-only and use fake errnos, so they need no share.
+`go test ./...` and `cargo test`; the share tests are Windows-only and use fake errnos, so they
+need no share.
 
 ## Shipping
 

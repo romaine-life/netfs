@@ -1,0 +1,19 @@
+[package]
+name = "netfs"
+version = "0.1.0"
+edition = "2024"
+description = "Reads files on Windows file shares under netclient's contract for slow, lossy links, as the Go package does"
+license = "MIT"
+repository = "https://forgejo.romaine.life/romaine-life/netfs"
+publish = false
+
+[dependencies]
+# Backoff and the retry line, shared with every call that leaves the machine.
+netclient = { git = "https://forgejo.romaine.life/romaine-life/netclient", tag = "v0.1.2" }
+
+# Windows' messages as Go words them, and the share a mapped drive points at.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_NetworkManagement_WNet", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_Debug"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
