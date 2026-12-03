@@ -43,7 +43,10 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 use errors::one_line;
-pub use errors::{PathError, os_text, path_error, text as error_text, transient};
+pub use errors::{
+    PathError, is_exist, is_not_exist, is_permission, os_text, path_error, text as error_text,
+    transient,
+};
 use netclient::Backoff;
 /// The give-up is netclient's, as the Go package returns `*netclient.GaveUpError`: its
 /// `last` is the last failure in Go's words and its source that failure's `io::Error`.

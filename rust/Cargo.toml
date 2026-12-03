@@ -10,8 +10,9 @@ publish = false
 [dependencies]
 # Backoff and the retry line, shared with every call that leaves the machine.
 netclient = { git = "https://forgejo.romaine.life/romaine-life/netclient", tag = "v0.1.4" }
-# Go's file errors and their wording (PathError, os_text), which netfs re-exports.
-goos = { git = "https://forgejo.romaine.life/romaine-life/goos", tag = "v0.1.0" }
+# Go's file errors and their wording (PathError, os_text) and Go's os.IsNotExist, IsExist and
+# IsPermission, which netfs re-exports.
+goos = { git = "https://forgejo.romaine.life/romaine-life/goos", tag = "v0.1.4" }
 # Go's path/filepath: the shared copy, which netfs::filepath re-exports.
 gopath = { git = "https://forgejo.romaine.life/romaine-life/gopath", tag = "v0.1.0" }
 

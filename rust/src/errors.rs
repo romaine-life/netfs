@@ -5,7 +5,10 @@
 use netclient::GaveUpError;
 use std::io;
 
-pub use goos::{PathError, invalid_argument, is_a_directory, os_text, path_error, text};
+pub use goos::{
+    PathError, invalid_argument, is_a_directory, is_exist, is_not_exist, is_permission, os_text,
+    path_error, text,
+};
 
 /// The system error inside `err`, through the errors this crate and goos wrap, as Go's
 /// `errors.As(err, &errno)` finds it.
