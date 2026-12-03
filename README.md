@@ -68,10 +68,20 @@ generated paths; reads, stats, listings, writes, globs and walks on twin scratch
 junction, a read-only file and odd names; two calls to a server that never answers, retried
 and given up): identical answers, errors and retry lines.
 
+The port is public as `netfs::filepath` (`clean`, `join`, `split`, `dir`, `base`, `ext`,
+`is_abs`, `to_slash`, `from_slash`, `volume_name`, `matches`), for a converted crate that
+builds or prints paths as its Go did. On 2026-12-03 (Go 1.26.4, Windows) it gave Go's answer
+on all 48,000 generated cases (4,000 paths through each function, 8,000 joins, 4,000
+matches); Unix's rules are carried over from Go but not compared.
+
 ## Testing
 
 `go test ./...` and `cargo test`; the share tests are Windows-only and use fake errnos, so they
 need no share.
+
+The path comparison with Go runs only when `CMP_DIR` names a scratch folder: `go test -run
+TestCompareFilepath .` writes Go's answers there, then `cargo test compare -- --nocapture`
+checks the crate against them and prints the case count and every difference.
 
 ## Shipping
 

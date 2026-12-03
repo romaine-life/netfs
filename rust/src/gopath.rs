@@ -1,5 +1,5 @@
-//! Go's `path/filepath` as netfs uses it, byte for byte: `Clean`, `Join`, `Split`,
-//! `VolumeName`, `Match` and `Glob`, with Windows' rules on Windows (either slash a
+//! Go's `path/filepath`, byte for byte: `Clean`, `Join`, `Split`, `Dir`, `Base`, `Ext`,
+//! `IsAbs`, `ToSlash`, `FromSlash`, `VolumeName`, `Match` and `Glob`, with Windows' rules on Windows (either slash a
 //! separator, drive letters and UNC volumes, no backslash escapes in a pattern) and
 //! Unix's elsewhere. Paths are Go strings here: bytes, UTF-8 when they came from Rust.
 
@@ -90,7 +90,7 @@ pub(crate) fn volume_len(path: &[u8]) -> usize {
 }
 
 /// Go's `filepath.VolumeName`, its slashes turned to the separator.
-pub(crate) fn volume_name(path: &str) -> String {
+pub fn volume_name(path: &str) -> String {
     let n = volume_len(path.as_bytes());
     lossless(from_slash(path.as_bytes()[..n].to_vec()))
 }
@@ -165,7 +165,7 @@ fn lossless(v: Vec<u8>) -> String {
 }
 
 /// Go's `filepath.Clean`.
-pub(crate) fn clean(original: &str) -> String {
+pub fn clean(original: &str) -> String {
     let orig = original.as_bytes();
     let vol_len = volume_len(orig);
     let path = &orig[vol_len..];
@@ -251,7 +251,7 @@ fn post_clean(out: &mut LazyBuf) {
 }
 
 /// Go's `filepath.Join`.
-pub(crate) fn join(elems: &[&str]) -> String {
+pub fn join(elems: &[&str]) -> String {
     #[cfg(windows)]
     {
         let mut b: Vec<u8> = Vec::new();
@@ -294,7 +294,7 @@ pub(crate) fn join(elems: &[&str]) -> String {
 }
 
 /// Go's `filepath.Split`: the folder with its trailing separator, and the name.
-pub(crate) fn split(path: &str) -> (&str, &str) {
+pub fn split(path: &str) -> (&str, &str) {
     let b = path.as_bytes();
     let vol = volume_len(b);
     let mut i = b.len();
@@ -304,8 +304,90 @@ pub(crate) fn split(path: &str) -> (&str, &str) {
     path.split_at(i)
 }
 
+/// Go's `filepath.FromSlash`: each `/` the separator.
+pub fn from_slash_str(path: &str) -> String {
+    lossless(from_slash(path.as_bytes().to_vec()))
+}
+
+/// Go's `filepath.ToSlash`: each separator a `/`.
+pub fn to_slash(path: &str) -> String {
+    if SEP == b'/' {
+        return path.to_string();
+    }
+    path.replace(SEP as char, "/")
+}
+
+/// Go's `filepath.IsAbs`.
+pub fn is_abs(path: &str) -> bool {
+    let b = path.as_bytes();
+    if cfg!(windows) {
+        let l = volume_len(b);
+        if l == 0 {
+            return false;
+        }
+        // A volume starting with two separators is a UNC or device path: absolute.
+        if is_sep(b[0]) && is_sep(b[1]) {
+            return true;
+        }
+        b.len() > l && is_sep(b[l])
+    } else {
+        b.first() == Some(&b'/')
+    }
+}
+
+/// Go's `filepath.Base`: the last element, trailing separators dropped; `.` for an empty
+/// path and the separator for one of separators only.
+pub fn base(path: &str) -> String {
+    if path.is_empty() {
+        return ".".to_string();
+    }
+    let mut b = path.as_bytes();
+    while !b.is_empty() && is_sep(b[b.len() - 1]) {
+        b = &b[..b.len() - 1];
+    }
+    b = &b[volume_len(b)..];
+    if let Some(i) = b.iter().rposition(|&c| is_sep(c)) {
+        b = &b[i + 1..];
+    }
+    if b.is_empty() {
+        return (SEP as char).to_string();
+    }
+    lossless(b.to_vec())
+}
+
+/// Go's `filepath.Dir`: all but the last element, cleaned; a UNC volume alone for a path
+/// directly under one.
+pub fn dir(path: &str) -> String {
+    let b = path.as_bytes();
+    let vol = volume_len(b);
+    let mut i = b.len();
+    while i > vol && !is_sep(b[i - 1]) {
+        i -= 1;
+    }
+    let d = clean(&path[vol..i]);
+    let v = volume_name(path);
+    if d == "." && vol > 2 {
+        return v;
+    }
+    v + &d
+}
+
+/// Go's `filepath.Ext`: the last element's suffix from its final `.`, or empty.
+pub fn ext(path: &str) -> &str {
+    let b = path.as_bytes();
+    for i in (0..b.len()).rev() {
+        if is_sep(b[i]) {
+            break;
+        }
+        if b[i] == b'.' {
+            return &path[i..];
+        }
+    }
+    ""
+}
+
 /// Go's `filepath.ErrBadPattern`.
-pub(crate) const BAD_PATTERN: &str = "syntax error in pattern";
+pub const BAD_PATTERN: &str = "syntax error in pattern";
 
 /// Go's `utf8.DecodeRuneInString`: the character and its length, U+FFFD and 1 for a
 /// broken byte.
