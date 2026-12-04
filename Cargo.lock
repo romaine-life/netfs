@@ -243,7 +243,7 @@ dependencies = [
 [[package]]
 name = "goos"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/romaine-life/goos?tag=v0.1.4#8cd6053a22c7633fe00caeab2901dfa65f8167aa"
+source = "git+https://forgejo.romaine.life/romaine-life/goos?tag=v0.1.6#ccb9987ea4b6fbb188a41a04492de4c42bad959b"
 dependencies = [
  "gopath",
  "libc",
@@ -253,7 +253,7 @@ dependencies = [
 [[package]]
 name = "gopath"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/romaine-life/gopath?tag=v0.1.0#6db20a40edd72a476ed33911117ca7d35f82a356"
+source = "git+https://forgejo.romaine.life/romaine-life/gopath?tag=v0.1.3#cc0e0db3bcc6edc10327223f89a73145f9f88269"
 dependencies = [
  "gostrings",
  "windows-sys 0.61.2",
@@ -262,7 +262,7 @@ dependencies = [
 [[package]]
 name = "gostrings"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/romaine-life/gostrings?tag=v0.1.0#7be406021a488db0c40a2eedde6be94d8fadd4ea"
+source = "git+https://forgejo.romaine.life/romaine-life/gostrings?tag=v0.1.4#0cfa9cbfa783b97826a1e70c20c684c9e9447a2b"
 
 [[package]]
 name = "http"
@@ -549,12 +549,13 @@ dependencies = [
 [[package]]
 name = "netclient"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/romaine-life/netclient?tag=v0.1.4#840b9808a37f4865a0b944c67582b3552a487e6c"
+source = "git+https://forgejo.romaine.life/romaine-life/netclient?tag=v0.1.7#8cc24607980aba381644696b4cdb00df1f3e7e3a"
 dependencies = [
  "bytes",
  "fastrand",
  "flate2",
  "futures",
+ "gostrings",
  "http",
  "http-body-util",
  "hyper",
