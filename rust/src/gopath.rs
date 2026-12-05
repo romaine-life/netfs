@@ -1,4 +1,4 @@
-//! Go's `path/filepath`, from the shared gopath crate (romaine-life/gopath, ATT-114), which
+//! Go's `path/filepath`, from the shared gopath crate (ordos/gopath, ATT-114), which
 //! holds the one copy, proven against Go with Windows' and Unix's rules (netfs's own
 //! comparison corpus among its cases). What is netfs's own: a `Path` read as a Go string,
 //! and which patterns its retried `Fs::glob` lists itself.

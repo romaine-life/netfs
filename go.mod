@@ -1,7 +1,7 @@
-module forgejo.romaine.life/romaine-life/netfs
+module forgejo.romaine.life/ordos/netfs
 
 go 1.26.1
 
 require golang.org/x/sys v0.49.0
 
-require forgejo.romaine.life/romaine-life/netclient v0.1.2
+require forgejo.romaine.life/ordos/netclient v0.1.8

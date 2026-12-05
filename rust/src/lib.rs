@@ -516,7 +516,7 @@ pub fn server(path: &str) -> String {
 }
 
 /// Go's `path/filepath` as the Go package's users call it, byte for byte, with Windows'
-/// rules on Windows and Unix's elsewhere: the shared gopath crate's (romaine-life/gopath),
+/// rules on Windows and Unix's elsewhere: the shared gopath crate's (ordos/gopath),
 /// under the names netfs gave them. A new user takes gopath itself, which also has `rel`,
 /// `abs`, `split_list` and each system's rules on either.
 pub mod filepath {

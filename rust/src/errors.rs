@@ -1,5 +1,5 @@
 //! Errors as Go's os package and netfs word them, and which of them may pass. The error
-//! types and Go's wording are goos's (romaine-life/goos), re-exported here so netfs's users
+//! types and Go's wording are goos's (ordos/goos), re-exported here so netfs's users
 //! keep their names; netfs adds which failures are a network's that may pass.
 
 use netclient::GaveUpError;

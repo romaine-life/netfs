@@ -1,7 +1,11 @@
 # netfs
 
+> A library of [ordos](https://forgejo.romaine.life/ordos/ordos): ordos is its first consumer,
+> and what ordos needs decides a change here. Repositories outside ordos use it too, from
+> `forgejo.romaine.life/ordos/netfs`; what they need comes second.
+
 Reads files on Windows file shares (`\\NelsonNAS\files`, and a drive mapped to one, such as
-`S:`) under [netclient](https://forgejo.romaine.life/romaine-life/netclient)'s contract for
+`S:`) under [netclient](https://forgejo.romaine.life/ordos/netclient)'s contract for
 slow, lossy links. Over hotel Wi-Fi SMB answers a read with "An unexpected network error
 occurred" when the read would work a moment later.
 
@@ -24,22 +28,22 @@ It was agent-tools' `netfs` package until shared packages got repositories of th
 ## Using it
 
 ```text
-require forgejo.romaine.life/romaine-life/netfs v0.1.0
+require forgejo.romaine.life/ordos/netfs v0.1.0
 ```
 
 ```go
-import "forgejo.romaine.life/romaine-life/netfs"
+import "forgejo.romaine.life/ordos/netfs"
 
 share := netfs.New(netfs.Options{Log: logLine}) // a nil Log writes to stderr
 data, err := share.ReadFile(`\\NelsonNAS\files\tools\manifest.json`)
 ```
 
 **Rust** (`netfs`, by git tag): a Go module and a Rust crate (`rust/`) with the same behavior,
-taken as [logline](https://forgejo.romaine.life/romaine-life/logline) is. The Go goes when its
+taken as [logline](https://forgejo.romaine.life/ordos/logline) is. The Go goes when its
 last Go importer has converted ([ATT-52](https://openproject.home.romaine.life/wp/ATT-52)).
 
 ```toml
-netfs = { git = "https://forgejo.romaine.life/romaine-life/netfs", tag = "v0.1.2" }
+netfs = { git = "https://forgejo.romaine.life/ordos/netfs", tag = "v0.1.2" }
 ```
 
 ```rust
@@ -62,7 +66,7 @@ let data = share.read_file(r"\\NelsonNAS\files\tools\manifest.json")?;
 Errors read as Go's: "open <path>: <Windows' message>", `GetFileAttributesEx` for a stat, Go's
 own "invalid argument" for a path with a NUL and "is a directory" for writing onto a folder.
 Paths are cleaned, joined, split and matched by Go's `path/filepath` from the shared
-[gopath](https://forgejo.romaine.life/romaine-life/gopath) crate, so walks and globs name the
+[gopath](https://forgejo.romaine.life/ordos/gopath) crate, so walks and globs name the
 same paths, and a junction is neither a folder nor a link, as Go reads one.
 Measured against the Go on 8,843 calls (7,500 path functions and 1,200 pattern matches on
 generated paths; reads, stats, listings, writes, globs and walks on twin scratch trees with a
