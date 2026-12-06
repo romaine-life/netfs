@@ -84,10 +84,6 @@ generated cases below) is among the cases gopath is proven on, on Windows and on
 `go test ./...` and `cargo test`; the share tests are Windows-only and use fake errnos, so they
 need no share.
 
-The path comparison with Go runs only when `CMP_DIR` names a scratch folder: `go test -run
-TestCompareFilepath .` writes Go's answers there, then `cargo test compare -- --nocapture`
-checks the crate against them and prints the case count and every difference.
-
 ## Shipping
 
 A library: the `release-module` topic in

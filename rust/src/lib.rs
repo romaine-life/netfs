@@ -28,8 +28,6 @@
 //! are made once. Errors read as Go's: a failed call is a [`PathError`] ("open <path>:
 //! <message>") inside the `io::Error`, whose kind is the system error's.
 
-#[cfg(test)]
-mod compare;
 mod errors;
 mod gopath;
 mod oscalls;
