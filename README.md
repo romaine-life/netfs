@@ -1,7 +1,7 @@
 # netfs
 
-> A library of [ordos](https://forgejo.romaine.life/ix/ix): ordos is its first consumer,
-> and what ordos needs decides a change here. Repositories outside ordos use it too, from
+> A library of [ix](https://forgejo.romaine.life/ix/ix): ix is its first consumer,
+> and what ix needs decides a change here. Repositories outside ix use it too, from
 > `forgejo.romaine.life/ix/netfs`; what they need comes second.
 
 Reads files on Windows file shares (`\\NelsonNAS\files`, and a drive mapped to one, such as
