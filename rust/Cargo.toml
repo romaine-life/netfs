@@ -4,17 +4,17 @@ version = "0.1.11"
 edition = "2024"
 description = "Reads files on Windows file shares under netclient's contract for slow, lossy links, as the Go package does"
 license = "MIT"
-repository = "https://forgejo.romaine.life/ordos/netfs"
+repository = "https://forgejo.romaine.life/ix/netfs"
 publish = false
 
 [dependencies]
 # Backoff and the retry line, shared with every call that leaves the machine.
-netclient = { git = "https://forgejo.romaine.life/ordos/netclient" }
+netclient = { git = "https://forgejo.romaine.life/ix/netclient" }
 # Go's file errors and their wording (PathError, os_text) and Go's os.IsNotExist, IsExist and
 # IsPermission, which netfs re-exports.
-goos = { git = "https://forgejo.romaine.life/ordos/goos" }
+goos = { git = "https://forgejo.romaine.life/ix/goos" }
 # Go's path/filepath: the shared copy, which netfs::filepath re-exports.
-gopath = { git = "https://forgejo.romaine.life/ordos/gopath" }
+gopath = { git = "https://forgejo.romaine.life/ix/gopath" }
 
 # The share a mapped drive points at, and the file calls netfs makes itself.
 [target.'cfg(windows)'.dependencies]

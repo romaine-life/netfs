@@ -12,7 +12,7 @@ import (
 	"testing/fstest"
 	"time"
 
-	"forgejo.romaine.life/ordos/netclient"
+	"forgejo.romaine.life/ix/netclient"
 	"golang.org/x/sys/windows"
 )
 

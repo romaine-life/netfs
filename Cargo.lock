@@ -255,9 +255,9 @@ dependencies = [
 [[package]]
 name = "goos"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/ordos/goos#bafe0fe14460459f18aa6a5d547cef179f55e1ef"
+source = "git+https://forgejo.romaine.life/ix/goos#bafe0fe14460459f18aa6a5d547cef179f55e1ef"
 dependencies = [
- "gopath 0.1.0 (git+https://forgejo.romaine.life/ordos/gopath?tag=v0.1.5)",
+ "gopath 0.1.0 (git+https://forgejo.romaine.life/ix/gopath?tag=v0.1.5)",
  "libc",
  "windows-sys 0.61.2",
 ]
@@ -265,7 +265,7 @@ dependencies = [
 [[package]]
 name = "gopath"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/ordos/gopath?tag=v0.1.5#58eb0bca0d71bde1a58644e16933d9c1f0e8867f"
+source = "git+https://forgejo.romaine.life/ix/gopath?tag=v0.1.5#58eb0bca0d71bde1a58644e16933d9c1f0e8867f"
 dependencies = [
  "gostrings",
  "windows-sys 0.61.2",
@@ -274,7 +274,7 @@ dependencies = [
 [[package]]
 name = "gopath"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/ordos/gopath#58eb0bca0d71bde1a58644e16933d9c1f0e8867f"
+source = "git+https://forgejo.romaine.life/ix/gopath#58eb0bca0d71bde1a58644e16933d9c1f0e8867f"
 dependencies = [
  "gostrings",
  "windows-sys 0.61.2",
@@ -283,7 +283,7 @@ dependencies = [
 [[package]]
 name = "gostrings"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/ordos/gostrings?tag=v0.1.7#324b93a86544bc82c9b32c5fd41f71042534157a"
+source = "git+https://forgejo.romaine.life/ix/gostrings?tag=v0.1.7#324b93a86544bc82c9b32c5fd41f71042534157a"
 
 [[package]]
 name = "h2"
@@ -607,7 +607,7 @@ dependencies = [
 [[package]]
 name = "netclient"
 version = "0.1.0"
-source = "git+https://forgejo.romaine.life/ordos/netclient#2af789c2092609dd7a3f988f4aa51f51f9118f5d"
+source = "git+https://forgejo.romaine.life/ix/netclient#2af789c2092609dd7a3f988f4aa51f51f9118f5d"
 dependencies = [
  "bytes",
  "fastrand",
@@ -632,7 +632,7 @@ name = "netfs"
 version = "0.1.11"
 dependencies = [
  "goos",
- "gopath 0.1.0 (git+https://forgejo.romaine.life/ordos/gopath)",
+ "gopath 0.1.0 (git+https://forgejo.romaine.life/ix/gopath)",
  "netclient",
  "serde_json",
  "tempfile",

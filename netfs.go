@@ -40,7 +40,7 @@ import (
 	"sync"
 	"time"
 
-	"forgejo.romaine.life/ordos/netclient"
+	"forgejo.romaine.life/ix/netclient"
 )
 
 // Options tunes an FS; a zero field takes netclient's default.
