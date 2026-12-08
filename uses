@@ -1,0 +1,11 @@
+# What netfs builds against (pipeline-templates suites/c/uses.mjs): a world component as
+# <owner/repo>, an outside library by its name on the world's list (ix/ix release/outside.pin).
+ix/base
+# The backoff, the retry line and the give-up's words, shared with every call that leaves the
+# machine.
+ix/netclient
+# The lock around the servers given up on, and the timed wait between retries.
+ix/platform
+# platform's core.h and file.h name logline's levels (enum logline_level) in their log calls, so
+# netfs reads logline's header through them.
+ix/logline

@@ -1,0 +1,3 @@
+# The system libraries netfs's own code calls (Ammon: a component's links file): the share a
+# mapped drive points at (WNetGetConnectionW).
+windows mpr
