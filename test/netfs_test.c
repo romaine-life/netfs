@@ -12,6 +12,9 @@
 
 #define STATE_FILE "\\\\NelsonNAS\\files\\shell-config-profile-home\\machine\\state.json"
 
+// The fake share and its tests script Windows' network errors; off Windows nothing is transient.
+#ifdef _WIN32
+
 enum : int32_t {
     UNEXP_NET_ERR = 59,
     NETNAME_DELETED = 64,
@@ -255,8 +258,6 @@ static void state_drop(struct state *st) {
 static str line(const struct state *st, size_t i) {
     return buf_str(&st->lines.items[i]);
 }
-
-#ifdef _WIN32
 
 // ---- A read that fails part-way carries on at the byte it reached, the budget restarting with
 // each chunk, so a file that keeps arriving finishes however many failures it takes.
