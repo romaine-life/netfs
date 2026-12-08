@@ -104,8 +104,8 @@ Where the C differs from the Rust:
   `netfs_is_not_exist` and the rest answer false for them.
 - `FileInfo::metadata`, the standard library's description, has no C counterpart; `struct
   netfs_info` holds the name, length, modification time and kind.
-- The pause between tries is a timed wait on a condition nothing signals (ix/platform has no
-  public sleep).
+- The pause between tries is `platform_retry_pause_ms`, platform's pause between tries of an
+  outside operation (a share gives no event when it comes back).
 
 ## Shipping
 
