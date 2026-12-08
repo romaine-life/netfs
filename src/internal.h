@@ -66,8 +66,6 @@ void netfs_mapped_to(str drive, struct buf *out);
 // Go's basename for os.Stat's name: the path's last element, trailing separators and a drive
 // letter dropped.
 str netfs_basename(str name);
-// Waits ms milliseconds (platform keeps its sleep to itself).
-void netfs_sleep_ms(uint64_t ms);
 
 // What a test replaces: time, the server a path is on, and the file system calls. A nullptr
 // takes the real one.

@@ -222,7 +222,7 @@ STATUS static enum status retry(struct netfs_fs *fs, str path, struct netclient_
         if (fs->h.sleep != nullptr) {
             fs->h.sleep(fs->h.ctx, next.pause_ms);
         } else {
-            netfs_sleep_ms(next.pause_ms);
+            platform_retry_pause_ms(next.pause_ms);
         }
     }
 }

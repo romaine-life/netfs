@@ -31,19 +31,6 @@ str netfs_basename(str name) {
     return name;
 }
 
-void netfs_sleep_ms(uint64_t ms) {
-    struct platform_mutex m;
-    struct platform_cond c;
-    platform_mutex_init(&m);
-    platform_cond_init(&c);
-    platform_mutex_lock(&m);
-    while (platform_cond_wait_ms(&c, &m, ms)) {
-    }
-    platform_mutex_unlock(&m);
-    platform_cond_finish(&c);
-    platform_mutex_finish(&m);
-}
-
 static bool has_nul(str s) {
     return memchr(s.ptr, 0, s.len) != nullptr;
 }
