@@ -5,6 +5,7 @@
 
 #include "internal.h"
 #include "netclient.h"
+#include "platform/tty.h"
 
 struct netfs_fs {
     struct netfs_options o;
@@ -214,7 +215,11 @@ STATUS static enum status retry(struct netfs_fs *fs, str path, struct netclient_
         if (fs->o.log != nullptr) {
             fs->o.log(fs->o.log_ctx, buf_str(&line));
         } else {
-            (void)fprintf(stderr, "%.*s\n", NETFS_S(buf_str(&line)));
+            // Through platform, to the stream the command's starter handed it or the process's own
+            // stderr (kb c-world-shell-children-and-move).
+            buf_put_byte(&line, '\n');
+            struct error ignored;
+            (void)platform_stderr_write(buf_str(&line), &ignored);
         }
         buf_drop(&reason);
         buf_drop(&line);
